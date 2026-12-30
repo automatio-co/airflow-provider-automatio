@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "airflow-provider-automatio"
+dynamic = ["version"]
+description = "Apache Airflow provider for Automatio: run agent tasks, search the web, read pages and take screenshots from a DAG"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Automatio", email = "support@automatio.ai" }]
+keywords = ["airflow", "apache-airflow", "provider", "automatio", "agent", "web search"]
+classifiers = [
+  "Framework :: Apache Airflow",
+  "Framework :: Apache Airflow :: Provider",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+]
+dependencies = ["apache-airflow>=2.10", "httpx>=0.27,<1", "asgiref>=3.5"]
+
+[project.entry-points.apache_airflow_provider]
+provider_info = "automatio_provider:get_provider_info"
+
+[project.urls]
+Homepage = "https://automatio.ai"
+Documentation = "https://github.com/automatio-co/airflow-provider-automatio#readme"
+Source = "https://github.com/automatio-co/airflow-provider-automatio"
+Issues = "https://github.com/automatio-co/airflow-provider-automatio/issues"
+
+[dependency-groups]
+test = ["pytest>=8", "ruff>=0.9"]
+
+[tool.hatch.version]
+path = "automatio_provider/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["automatio_provider"]
+
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]

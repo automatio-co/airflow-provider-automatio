@@ -1,0 +1,35 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { airflow: "2.10.5", python: "3.10" }
+          - { airflow: "2.11.0", python: "3.12" }
+          - { airflow: "3.0.6", python: "3.12" }
+          - { airflow: "3.4.1", python: "3.12" }
+    env:
+      AIRFLOW_HOME: ${{ github.workspace }}/.airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/example_dags
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "${{ matrix.python }}" }
+      - run: uv venv
+      - run: >-
+          uv pip install "apache-airflow==${{ matrix.airflow }}" -e . pytest ruff
+          --constraint https://raw.githubusercontent.com/apache/airflow/constraints-${{ matrix.airflow }}/constraints-${{ matrix.python }}.txt
+      - run: uv run --no-sync ruff check . && uv run --no-sync ruff format --check .
+      - run: uv run --no-sync airflow db migrate
+      - run: uv run --no-sync pytest -q
+      - name: Airflow sees the provider and the example DAG
+        run: |
+          uv run --no-sync airflow providers list | grep airflow-provider-automatio
+          uv run --no-sync python -c "from airflow.models import DagBag; b = DagBag('example_dags', include_examples=False); assert not b.import_errors, b.import_errors; print(b.dag_ids)"
