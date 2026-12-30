@@ -32,4 +32,4 @@ jobs:
       - name: Airflow sees the provider and the example DAG
         run: |
           uv run --no-sync airflow providers list | grep airflow-provider-automatio
-          uv run --no-sync python -c "from airflow.models import DagBag; b = DagBag('example_dags', include_examples=False); assert not b.import_errors, b.import_errors; print(b.dag_ids)"
+          uv run --no-sync python -c "from airflow.models import DagBag; b = DagBag('example_dags'); assert not b.import_errors, b.import_errors; print(b.dag_ids)"
