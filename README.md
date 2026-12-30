@@ -7,7 +7,7 @@ Automatio is one AI agent for automation, coding and research, in one chat. You 
 ## Install
 
 ```bash
-pip install "airflow-provider-automatio @ git+https://github.com/automatio-co/airflow-provider-automatio@0.1.0"
+pip install airflow-provider-automatio
 ```
 
 Works with Airflow 2.10 and later, and Airflow 3.
